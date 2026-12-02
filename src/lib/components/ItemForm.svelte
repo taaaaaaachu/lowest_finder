@@ -85,11 +85,11 @@
 
 <form class="flex flex-col gap-3" onsubmit={handleSubmit}>
 	<div class="grid grid-cols-2 gap-3">
-		<label class="grid gap-1.5 text-sm font-medium">
+		<label class="grid content-start gap-1.5 text-sm font-medium">
 			名前 / ラベル(任意)
 			<Input type="text" bind:value={name} placeholder="詰替、本体 など" />
 		</label>
-		<label class="grid gap-1.5 text-sm font-medium">
+		<label class="grid content-start gap-1.5 text-sm font-medium">
 			内容量{unitLabel.trim() ? `(${unitLabel.trim()})` : ''} *
 			<Input
 				type="text"
@@ -100,7 +100,7 @@
 			/>
 			{@render calcPreview(volume, volumeResult)}
 		</label>
-		<label class="grid gap-1.5 text-sm font-medium">
+		<label class="grid content-start gap-1.5 text-sm font-medium">
 			価格(円)*
 			<Input
 				type="text"
@@ -111,7 +111,7 @@
 			/>
 			{@render calcPreview(price, priceResult)}
 		</label>
-		<label class="col-span-2 grid gap-1.5 text-sm font-medium">
+		<label class="col-span-2 grid content-start gap-1.5 text-sm font-medium">
 			URL(任意)
 			<Input type="url" bind:value={url} placeholder="https://..." />
 		</label>

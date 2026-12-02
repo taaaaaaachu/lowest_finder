@@ -293,11 +293,14 @@
 
 	{#if app.selectedGroup}
 		{@const g = app.selectedGroup}
-		<div class="mb-3 flex items-center gap-2">
+		<div class="mb-3 flex flex-wrap items-center gap-2">
 			<Button type="button" variant="outline" class="shrink-0" onclick={backToList}>
 				<ChevronLeft />グループ一覧
 			</Button>
-			<h1 class="min-w-0 flex-1 truncate text-2xl font-semibold">{g.title}</h1>
+			<!-- 狭い画面ではタイトルを 1 行目に置き、ボタンは次の行に回す。 -->
+			<h1 class="order-first w-full truncate text-2xl font-semibold sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
+				{g.title}
+			</h1>
 			{#if !editingGroup}
 				<Button type="button" variant="outline" class="shrink-0" onclick={startEditGroup}>編集</Button>
 			{/if}

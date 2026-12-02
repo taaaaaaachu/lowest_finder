@@ -45,7 +45,7 @@
 <div class="min-h-dvh">
 	<header class="sticky top-0 z-10 border-b bg-background">
 		<div class="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2">
-			<a class="flex items-center gap-2 font-bold" href={resolve('/')}>
+			<a class="flex shrink-0 items-center gap-2 font-bold whitespace-nowrap" href={resolve('/')}>
 				<span
 					class="grid size-7 place-items-center rounded-lg bg-primary font-extrabold text-primary-foreground"
 					>¥</span
