@@ -1,4 +1,10 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent } from '#lib/components/ui/card/index.js';
+	import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#lib/components/ui/table/index.js';
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
+	import { Alert, AlertDescription } from '#lib/components/ui/alert/index.js';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { goto, invalidate } from '$app/navigation';
@@ -139,169 +145,96 @@
 
 <svelte:head><title>ユーザー管理 — Lowest Finder</title></svelte:head>
 
-<div class="page">
-	<h1>ユーザー管理</h1>
-	{#if error}<p class="err">{error}</p>{/if}
-	{#if notice}<p class="notice">{notice}</p>{/if}
-	{#if issued}
-		<section class="card issued">
+<h1 class="mb-4 text-2xl font-semibold">ユーザー管理</h1>
+{#if error}<p class="mb-4 text-sm text-destructive">{error}</p>{/if}
+{#if notice}<p class="mb-4 text-sm text-green-600">{notice}</p>{/if}
+{#if issued}
+	<Alert class="mb-4 border-amber-600/50">
+		<AlertDescription class="flex flex-col gap-2 text-foreground">
 			<p>
 				<strong>{issued.username}</strong> のリセットリンク(24時間有効・1回限り)。この URL はいましか表示されません。本人に渡してください。
 			</p>
-			<div class="issued-row">
-				<input type="text" readonly value={issued.url} onfocus={(e) => e.currentTarget.select()} />
-				<button type="button" onclick={copyIssued}>{copied ? 'コピーしました' : 'コピー'}</button>
-				<button type="button" class="link" onclick={() => (issued = null)}>閉じる</button>
+			<div class="flex w-full flex-wrap items-center gap-2">
+				<Input
+					type="text"
+					class="min-w-48 flex-1"
+					readonly
+					value={issued.url}
+					onfocus={(e) => e.currentTarget.select()}
+				/>
+				<Button type="button" variant="outline" onclick={copyIssued}>{copied ? 'コピーしました' : 'コピー'}</Button>
+				<Button type="button" variant="link" onclick={() => (issued = null)}>閉じる</Button>
 			</div>
-		</section>
-	{/if}
+		</AlertDescription>
+	</Alert>
+{/if}
 
-	<section class="card">
-		<div class="table-wrap">
-			<table>
-				<thead>
-					<tr><th>ユーザー名</th><th>ロール</th><th>登録日</th><th>操作</th></tr>
-				</thead>
-				<tbody>
-					{#each users as u (u.id)}
-						<tr>
-							<td>
-								{u.username}
-								{#if u.id === me.id}<span class="you">(あなた)</span>{/if}
-							</td>
-							<td>
-								{#if me.role === 'super_admin'}
-									<select
-										value={u.role}
-										onchange={(e) => changeRole(u, e.currentTarget.value as Role)}
-									>
-										{#each roleOptions(u) as r (r)}
-											<option value={r}>{ROLE_LABEL[r]}</option>
-										{/each}
-									</select>
-								{:else}
-									{ROLE_LABEL[u.role]}
-								{/if}
-							</td>
-							<td>
-								{formatDateTime(u.createdAt)}
-								{#if u.resetLinkExpiresAt}
-									<span class="link-state">リンク発行中(〜{formatDateTime(u.resetLinkExpiresAt)})</span>
-								{/if}
-							</td>
-							<td class="ops">
+<Card class="mb-4">
+	<CardContent>
+		<Table>
+			<TableHeader>
+				<TableRow
+					><TableHead>ユーザー名</TableHead><TableHead>ロール</TableHead><TableHead>登録日</TableHead><TableHead
+						>操作</TableHead
+					></TableRow
+				>
+			</TableHeader>
+			<TableBody>
+				{#each users as u (u.id)}
+					<TableRow>
+						<TableCell>
+							{u.username}
+							{#if u.id === me.id}<span class="text-xs text-muted-foreground">(あなた)</span>{/if}
+						</TableCell>
+						<TableCell>
+							{#if me.role === 'super_admin'}
+								<NativeSelect value={u.role} onchange={(e) => changeRole(u, e.currentTarget.value as Role)}>
+									{#each roleOptions(u) as r (r)}
+										<NativeSelectOption value={r}>{ROLE_LABEL[r]}</NativeSelectOption>
+									{/each}
+								</NativeSelect>
+							{:else}
+								{ROLE_LABEL[u.role]}
+							{/if}
+						</TableCell>
+						<TableCell>
+							{formatDateTime(u.createdAt)}
+							{#if u.resetLinkExpiresAt}
+								<span class="block text-xs text-amber-700 dark:text-amber-500"
+									>リンク発行中(〜{formatDateTime(u.resetLinkExpiresAt)})</span
+								>
+							{/if}
+						</TableCell>
+						<TableCell>
+							<div class="flex flex-wrap gap-1">
 								{#if me.role === 'admin' && canSetRole(me.role, u.role, 'admin')}
-									<button type="button" onclick={() => promote(u)}>管理者にする</button>
+									<Button type="button" size="sm" variant="outline" onclick={() => promote(u)}>管理者にする</Button>
 								{/if}
 								{#if u.id !== me.id && canResetPassword(me.role, u.role)}
-									<button type="button" onclick={() => resetPassword(u)}>仮パスワード</button>
-									<button type="button" onclick={() => issueLink(u)}>リセットリンク</button>
+									<Button type="button" size="sm" variant="outline" onclick={() => resetPassword(u)}>仮パスワード</Button>
+									<Button type="button" size="sm" variant="outline" onclick={() => issueLink(u)}>リセットリンク</Button>
 									{#if u.resetLinkExpiresAt}
-										<button type="button" onclick={() => revokeLink(u)}>リンク取り消し</button>
+										<Button type="button" size="sm" variant="outline" onclick={() => revokeLink(u)}>リンク取り消し</Button>
 									{/if}
 								{/if}
 								{#if canDeleteUser(me.role, u.role)}
-									<button type="button" class="danger" onclick={() => remove(u)}>削除</button>
+									<Button
+										type="button"
+										size="sm"
+										variant="ghost"
+										class="text-destructive hover:text-destructive"
+										onclick={() => remove(u)}>削除</Button
+									>
 								{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</section>
+							</div>
+						</TableCell>
+					</TableRow>
+				{/each}
+			</TableBody>
+		</Table>
+	</CardContent>
+</Card>
 
-	<p class="hint">
-		※ スーパー管理者は常に1人以上必要です。最後のスーパー管理者の降格・削除はできません。
-	</p>
-</div>
-
-<style>
-	.page {
-		display: flex;
-		flex-direction: column;
-		gap: 1rem;
-	}
-	h1 {
-		font-size: 1.3rem;
-	}
-	.card {
-		padding: 0.5rem;
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	.notice {
-		color: var(--best);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	.issued {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-		padding: 0.75rem;
-		font-size: 0.85rem;
-	}
-	.issued p {
-		margin: 0;
-	}
-	.issued-row {
-		display: flex;
-		gap: 0.4rem;
-	}
-	.issued-row input {
-		flex: 1;
-		min-width: 0;
-	}
-	.link {
-		background: none;
-		border: none;
-		color: var(--muted);
-		text-decoration: underline;
-		padding: 0;
-	}
-	.link-state {
-		display: block;
-		color: var(--muted);
-		font-size: 0.75rem;
-	}
-	.hint {
-		color: var(--muted);
-		font-size: 0.8rem;
-		margin: 0;
-	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-	}
-	th,
-	td {
-		text-align: left;
-		padding: 0.5rem 0.6rem;
-		border-bottom: 1px solid var(--border);
-		white-space: nowrap;
-	}
-	th {
-		color: var(--muted);
-		font-weight: 600;
-	}
-	.you {
-		color: var(--primary);
-		font-size: 0.78rem;
-	}
-	.ops {
-		display: flex;
-		gap: 0.35rem;
-	}
-	.ops button {
-		font-size: 0.78rem;
-		padding: 0.2rem 0.5rem;
-	}
-</style>
+<p class="text-sm text-muted-foreground">
+	※ スーパー管理者は常に1人以上必要です。最後のスーパー管理者の降格・削除はできません。
+</p>

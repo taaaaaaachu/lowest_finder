@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { inviteLinkUrl, qrPath } from '#lib/inviteLink.js';
@@ -36,16 +37,27 @@
 	}
 </script>
 
-<div class="share">
-	<code class="url">{url}</code>
-	<span class="ops">
-		<button type="button" onclick={copy}>{copied ? 'コピー済' : 'リンクをコピー'}</button>
-		{#if canShare}<button type="button" onclick={share}>共有</button>{/if}
-		<button type="button" onclick={() => (showQr = !showQr)}>{showQr ? 'QRを隠す' : 'QRを表示'}</button>
+<div class="flex flex-col gap-2 text-sm">
+	<code class="break-all whitespace-normal select-all">{url}</code>
+	<span class="flex flex-wrap gap-1.5">
+		<Button type="button" size="sm" variant="outline" onclick={copy}
+			>{copied ? 'コピー済' : 'リンクをコピー'}</Button
+		>
+		{#if canShare}<Button type="button" size="sm" variant="outline" onclick={share}>共有</Button>{/if}
+		<Button type="button" size="sm" variant="outline" onclick={() => (showQr = !showQr)}
+			>{showQr ? 'QRを隠す' : 'QRを表示'}</Button
+		>
 	</span>
 	{#if showQr}
 		<!-- 読み取りやすいよう、テーマに関係なく白地に黒で描く。 -->
-		<svg viewBox={`0 0 ${qr.size} ${qr.size}`} width="200" height="200" role="img" aria-label="招待リンクのQRコード">
+		<svg
+			class="bg-white"
+			viewBox={`0 0 ${qr.size} ${qr.size}`}
+			width="200"
+			height="200"
+			role="img"
+			aria-label="招待リンクのQRコード"
+		>
 			<path d={qr.d} fill="#000" />
 			{#each qr.finders as f (`${f.x},${f.y}`)}
 				<rect x={f.x + 0.5} y={f.y + 0.5} width="6" height="6" rx="1.6" fill="none" stroke="#000" />
@@ -63,29 +75,3 @@
 		</svg>
 	{/if}
 </div>
-
-<style>
-	.share {
-		display: flex;
-		flex-direction: column;
-		gap: 0.4rem;
-		font-size: 0.85rem;
-	}
-	.url {
-		overflow-wrap: anywhere;
-		user-select: all;
-		white-space: normal;
-	}
-	.ops {
-		display: flex;
-		gap: 0.35rem;
-		flex-wrap: wrap;
-	}
-	.ops button {
-		font-size: 0.78rem;
-		padding: 0.2rem 0.5rem;
-	}
-	svg {
-		background: #fff;
-	}
-</style>

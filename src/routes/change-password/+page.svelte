@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { resolve } from '$app/paths';
 	import { goto } from '$app/navigation';
 	import {
@@ -72,95 +76,51 @@
 
 <svelte:head><title>パスワードの変更 — Lowest Finder</title></svelte:head>
 
-<div class="card change">
-	<h1>パスワードの変更</h1>
-	<p class="hint">
-		管理者が設定した仮パスワードでログインしています。続けるには、新しいパスワードを設定するか、パスキーを登録してください。
-	</p>
+<Card class="mx-auto my-8 max-w-md">
+	<CardHeader>
+		<CardTitle><h1 class="text-xl font-semibold">パスワードの変更</h1></CardTitle>
+		<CardDescription>
+			管理者が設定した仮パスワードでログインしています。続けるには、新しいパスワードを設定するか、パスキーを登録してください。
+		</CardDescription>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		{#if error}<p class="text-sm text-destructive">{error}</p>{/if}
 
-	{#if error}<p class="err">{error}</p>{/if}
+		{#if pending}
+			<form
+				class="flex flex-col gap-3 rounded-lg border border-amber-600/50 p-3"
+				onsubmit={confirmIdentity}
+			>
+				<p class="text-sm text-amber-700 dark:text-amber-500">ログインから時間が経ったため、本人確認をしてください。</p>
+				<label class="grid gap-1.5 text-sm font-medium">
+					仮パスワード
+					<Input type="password" autocomplete="current-password" bind:value={temporaryPassword} required />
+				</label>
+				<Button type="submit" disabled={busy}>確認して続ける</Button>
+			</form>
+		{/if}
 
-	{#if pending}
-		<form class="form reauth" onsubmit={confirmIdentity}>
-			<p class="hint">ログインから時間が経ったため、本人確認をしてください。</p>
-			<label class="field">
-				<span>仮パスワード</span>
-				<input type="password" autocomplete="current-password" bind:value={temporaryPassword} required />
+		<h2 class="mt-2 font-semibold">新しいパスワードを設定</h2>
+		<form class="flex flex-col gap-3" onsubmit={onSetPassword}>
+			<label class="grid gap-1.5 text-sm font-medium">
+				新しいパスワード(8文字以上)
+				<Input type="password" autocomplete="new-password" bind:value={newPassword} required />
 			</label>
-			<button type="submit" class="primary" disabled={busy}>確認して続ける</button>
+			<label class="grid gap-1.5 text-sm font-medium">
+				新しいパスワード(確認)
+				<Input type="password" autocomplete="new-password" bind:value={newPassword2} required />
+			</label>
+			<Button type="submit" disabled={busy}>パスワードを設定</Button>
 		</form>
-	{/if}
 
-	<h2>新しいパスワードを設定</h2>
-	<form class="form" onsubmit={onSetPassword}>
-		<label class="field">
-			<span>新しいパスワード(8文字以上)</span>
-			<input type="password" autocomplete="new-password" bind:value={newPassword} required />
-		</label>
-		<label class="field">
-			<span>新しいパスワード(確認)</span>
-			<input type="password" autocomplete="new-password" bind:value={newPassword2} required />
-		</label>
-		<button type="submit" class="primary" disabled={busy}>パスワードを設定</button>
-	</form>
-
-	<h2>またはパスキーを登録</h2>
-	<p class="hint">パスキーを登録すると仮パスワードは削除され、パスキーでログインするようになります。</p>
-	<form class="form inline" onsubmit={onAddPasskey}>
-		<input type="text" placeholder="名前(例: iPhone)" maxlength="50" bind:value={passkeyName} />
-		<button type="submit" disabled={busy}>パスキーを登録</button>
-	</form>
-</div>
-
-<style>
-	.change {
-		max-width: 480px;
-		margin: 1rem auto;
-		padding: 1.5rem;
-	}
-	h1 {
-		font-size: 1.3rem;
-	}
-	h2 {
-		font-size: 1rem;
-		margin-top: 1.5rem;
-	}
-	.hint {
-		color: var(--muted);
-		font-size: 0.85rem;
-		margin: 0 0 1rem;
-	}
-	.form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.form.inline {
-		flex-direction: row;
-	}
-	.form.inline input {
-		flex: 1;
-		min-width: 0;
-	}
-	.reauth {
-		padding: 1rem;
-		margin: 1rem 0;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-	}
-	.reauth .hint {
-		margin: 0;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-</style>
+		<Separator class="my-2" />
+		<h2 class="font-semibold">またはパスキーを登録</h2>
+		<p class="text-sm text-muted-foreground">
+			パスキーを登録すると仮パスワードは削除され、パスキーでログインするようになります。
+		</p>
+		<form class="flex gap-2" onsubmit={onAddPasskey}>
+			<Input type="text" placeholder="名前(例: iPhone)" maxlength={50} bind:value={passkeyName} />
+			<Button type="submit" variant="outline" disabled={busy}>パスキーを登録</Button>
+		</form>
+	</CardContent>
+</Card>

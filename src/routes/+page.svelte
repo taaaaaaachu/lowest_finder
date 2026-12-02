@@ -1,4 +1,11 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Alert, AlertDescription } from '#lib/components/ui/alert/index.js';
+	import X from '@lucide/svelte/icons/x';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -230,308 +237,191 @@
 </script>
 
 {#if !ready}
-	<p class="loading">読み込み中…</p>
+	<p class="py-8 text-center text-muted-foreground">読み込み中…</p>
 {:else}
 	{#if pendingImport}
-		<div class="banner import">
-			<div>
-				<strong>ゲストデータの取り込み</strong>
-				<p>
+		<Card class="mb-4">
+			<CardHeader>
+				<CardTitle>ゲストデータの取り込み</CardTitle>
+				<CardDescription>
 					この端末に保存されたゲストデータ({pendingImport.groups}グループ / {pendingImport.items}商品)を、あなたのアカウントに取り込みますか?
-				</p>
-			</div>
-			<div class="banner-actions">
-				<button type="button" class="primary" onclick={confirmImport} disabled={importing}>
+				</CardDescription>
+			</CardHeader>
+			<CardContent class="flex gap-2">
+				<Button type="button" onclick={confirmImport} disabled={importing}>
 					{importing ? '取り込み中…' : '取り込む'}
-				</button>
-				<button type="button" onclick={dismissImport} disabled={importing}>あとで</button>
-			</div>
-		</div>
+				</Button>
+				<Button type="button" variant="outline" onclick={dismissImport} disabled={importing}>あとで</Button>
+			</CardContent>
+		</Card>
 	{/if}
 
 	{#if app.authRequired}
-		<div class="banner offline">
-			ログインの有効期限が切れています。
-			<a href={resolve('login')}>再ログイン</a>
-			すると未送信の変更({app.pending}件)を送信します。
-		</div>
+		<Alert class="mb-4 border-amber-600/50 text-amber-700 dark:text-amber-500">
+			<AlertDescription class="text-inherit">
+				<p>
+					ログインの有効期限が切れています。
+					<a class="underline underline-offset-4" href={resolve('login')}>再ログイン</a>
+					すると未送信の変更({app.pending}件)を送信します。
+				</p>
+			</AlertDescription>
+		</Alert>
 	{:else if app.offline}
-		<div class="banner offline">
-			オフラインです。変更は端末に保存し、通信が戻ったら送信します{app.pending
-				? `(未送信 ${app.pending}件)`
-				: ''}。
-		</div>
+		<Alert class="mb-4 border-amber-600/50 text-amber-700 dark:text-amber-500">
+			<AlertDescription class="text-inherit">
+				オフラインです。変更は端末に保存し、通信が戻ったら送信します{app.pending
+					? `(未送信 ${app.pending}件)`
+					: ''}。
+			</AlertDescription>
+		</Alert>
 	{/if}
 
 	{#if app.error}
-		<div class="banner error">
-			{app.error} 
-
-			<button
+		<Alert variant="destructive" class="mb-4 flex items-start justify-between gap-2">
+			<AlertDescription>{app.error}</AlertDescription>
+			<Button
 				type="button"
-				class="dismiss"
-				onclick={() => app.error = null}
-			>×</button>
-		</div>
+				size="icon-sm"
+				variant="ghost"
+				aria-label="閉じる"
+				onclick={() => (app.error = null)}
+			>
+				<X />
+			</Button>
+		</Alert>
 	{/if}
 
 	{#if app.selectedGroup}
 		{@const g = app.selectedGroup}
-		<div class="group-detail">
-			<div class="detail-head">
-				<button type="button" class="back" onclick={backToList}>‹ グループ一覧</button>
-				<h1>{g.title}</h1>
-				{#if !editingGroup}
-				<button type="button" class="edit" onclick={startEditGroup}>編集</button>
-				{/if}
-			<button type="button" class="danger" onclick={handleDeleteGroup}>グループ削除</button>
-			</div>
-			{#if editingGroup}
-				<form class="group-edit card" onsubmit={saveEditGroup}>
-					<label class="field">
-						<span>タイトル *</span>
-					<input type="text" bind:value={editTitle} placeholder="食器用洗剤" />
-					</label>
-					<label class="field">
-						<span>単位ラベル(任意・表示用)</span>
-						<input type="text" bind:value={editUnit} placeholder="ml" />
-					</label>
-					<div class="edit-actions">
-					<button type="submit" class="primary" disabled={!editTitle.trim()}>保存</button>
-						<button type="button" onclick={cancelEditGroup}>キャンセル</button>
-					</div>
-				</form>
+		<div class="mb-3 flex flex-wrap items-center gap-2">
+			<Button type="button" variant="outline" class="shrink-0" onclick={backToList}>
+				<ChevronLeft />グループ一覧
+			</Button>
+			<!-- 狭い画面ではタイトルを 1 行目に置き、ボタンは次の行に回す。 -->
+			<h1 class="order-first w-full truncate text-2xl font-semibold sm:order-none sm:w-auto sm:min-w-0 sm:flex-1">
+				{g.title}
+			</h1>
+			{#if !editingGroup}
+				<Button type="button" variant="outline" class="shrink-0" onclick={startEditGroup}>編集</Button>
 			{/if}
-		<p class="hint">
+			<Button
+				type="button"
+				variant="ghost"
+				class="shrink-0 text-destructive hover:text-destructive"
+				onclick={handleDeleteGroup}>グループ削除</Button
+			>
+		</div>
+		{#if editingGroup}
+			<Card class="mb-3">
+				<CardContent>
+					<form class="flex flex-col gap-3" onsubmit={saveEditGroup}>
+						<label class="grid gap-1.5 text-sm font-medium">
+							タイトル *
+							<Input type="text" bind:value={editTitle} placeholder="食器用洗剤" />
+						</label>
+						<label class="grid gap-1.5 text-sm font-medium">
+							単位ラベル(任意・表示用)
+							<Input type="text" bind:value={editUnit} placeholder="ml" />
+						</label>
+						<div class="flex gap-2">
+							<Button type="submit" disabled={!editTitle.trim()}>保存</Button>
+							<Button type="button" variant="outline" onclick={cancelEditGroup}>キャンセル</Button>
+						</div>
+					</form>
+				</CardContent>
+			</Card>
+		{/if}
+		<p class="mb-4 text-sm text-muted-foreground">
 			単価の安い順に並びます。単位はこのグループ内で揃えてください(単位変換はしません)。
 		</p>
 
-			{#if bulk}
-				<div class="bulk card">
-					<progress max={bulk.total} value={bulk.done}></progress>
+		{#if bulk}
+			<Card size="sm" class="mb-4">
+				<CardContent class="flex items-center gap-3 text-sm">
+					<progress class="min-w-0 flex-1 accent-primary" max={bulk.total} value={bulk.done}></progress>
 					<span>価格取得中… {bulk.done} / {bulk.total}</span>
-				<button type="button" onclick={cancelScrapeAll} disabled={bulk.cancelled}>
-					{bulk.cancelled ? '中止中…' : '中止'}
-				</button>
-				</div>
-			{:else if user && !app.offline && app.items.some((i) => i.url)}
-				<button
-					type="button"
-					class="scrape-all"
-					onclick={handleScrapeAll}
-					disabled={scrapingId !== null}
+					<Button type="button" size="sm" variant="outline" onclick={cancelScrapeAll} disabled={bulk.cancelled}>
+						{bulk.cancelled ? '中止中…' : '中止'}
+					</Button>
+				</CardContent>
+			</Card>
+		{:else if user && !app.offline && app.items.some((i) => i.url)}
+			<Button
+				type="button"
+				variant="outline"
+				class="mb-4"
+				onclick={handleScrapeAll}
+				disabled={scrapingId !== null}
 			>
 				一括価格取得
-			</button>
-			{/if}
+			</Button>
+		{/if}
 
-			<ItemTable
-				items={app.sortedItems}
-				unitLabel={g.unitLabel}
-				onedit={(item) => editingItem = item}
-				ondelete={handleDeleteItem}
-				onscrape={user && !app.offline && !bulk ? handleScrape : undefined}
-				scrapingId={scrapingId}
-				editingItem={editingItem}
-				onsubmitEdit={handleUpdateItem}
-				oncancelEdit={() => editingItem = null}
-			/>
+		<ItemTable
+			items={app.sortedItems}
+			unitLabel={g.unitLabel}
+			onedit={(item) => (editingItem = item)}
+			ondelete={handleDeleteItem}
+			onscrape={user && !app.offline && !bulk ? handleScrape : undefined}
+			{scrapingId}
+			{editingItem}
+			onsubmitEdit={handleUpdateItem}
+			oncancelEdit={() => (editingItem = null)}
+		/>
 
-			<section class="form-card card">
-				<h2>商品を追加</h2>
-			<ItemForm groupId={g.id} unitLabel={g.unitLabel} onsubmit={handleAddItem} />
-			</section>
-		</div>
+		<Card class="mt-5">
+			<CardHeader>
+				<CardTitle>商品を追加</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<ItemForm groupId={g.id} unitLabel={g.unitLabel} onsubmit={handleAddItem} />
+			</CardContent>
+		</Card>
 	{:else}
-		<div class="group-list">
-			<h1>グループ</h1>
-			<p class="hint">比較したい商品の括り(例: 食器用洗剤)を作り、中に容量違いの商品を登録します。</p>
+		<h1 class="mb-1 text-2xl font-semibold">グループ</h1>
+		<p class="mb-4 text-sm text-muted-foreground">
+			比較したい商品の括り(例: 食器用洗剤)を作り、中に容量違いの商品を登録します。
+		</p>
 
-			{#if app.groups.length === 0}
-				<p class="empty">まだグループがありません。</p>
-			{:else}
-				<ul class="groups">
-					{#each app.groups as group (group.id)}
-						<li>
-						<button type="button" class="group-item" onclick={() => openGroup(group.id)}>
-								<span class="g-title">{group.title}</span>
-							{#if group.unitLabel.trim()}<span class="g-unit">単位: {group.unitLabel}</span>{/if}
-								<span class="chev">›</span>
-							</button>
-						</li>
-					{/each}
-				</ul>
-			{/if}
+		{#if app.groups.length === 0}
+			<p class="py-8 text-center text-muted-foreground">まだグループがありません。</p>
+		{:else}
+			<ul class="mb-4 flex flex-col gap-2">
+				{#each app.groups as group (group.id)}
+					<li>
+						<button
+							type="button"
+							class="flex w-full items-center gap-2.5 rounded-lg border bg-card px-4 py-3 text-left transition-colors hover:bg-muted"
+							onclick={() => openGroup(group.id)}
+						>
+							<span class="flex-1 font-semibold">{group.title}</span>
+							{#if group.unitLabel.trim()}<span class="text-xs text-muted-foreground"
+									>単位: {group.unitLabel}</span
+								>{/if}
+							<ChevronRight class="size-5 text-muted-foreground" />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 
-			<section class="form-card card">
-				<h2>グループを追加</h2>
-				<form class="group-form" onsubmit={createGroup}>
-					<label class="field">
-						<span>タイトル *</span>
-					<input type="text" bind:value={newTitle} placeholder="食器用洗剤" />
+		<Card class="mt-5">
+			<CardHeader>
+				<CardTitle>グループを追加</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<form class="flex flex-col gap-3" onsubmit={createGroup}>
+					<label class="grid gap-1.5 text-sm font-medium">
+						タイトル *
+						<Input type="text" bind:value={newTitle} placeholder="食器用洗剤" />
 					</label>
-					<label class="field">
-						<span>単位ラベル(任意・表示用)</span>
-						<input type="text" bind:value={newUnit} placeholder="ml" />
+					<label class="grid gap-1.5 text-sm font-medium">
+						単位ラベル(任意・表示用)
+						<Input type="text" bind:value={newUnit} placeholder="ml" />
 					</label>
-				<button type="submit" class="primary" disabled={!newTitle.trim()}>追加</button>
+					<Button type="submit" class="self-start" disabled={!newTitle.trim()}>追加</Button>
 				</form>
-			</section>
-		</div>
+			</CardContent>
+		</Card>
 	{/if}
 {/if}
-
-<style>
-	.loading,
-	.empty {
-		color: var(--muted);
-		text-align: center;
-		padding: 2rem 0;
-	}
-
-	.hint {
-		color: var(--muted);
-		font-size: 0.85rem;
-		margin: 0 0 1rem;
-	}
-
-	.detail-head {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.detail-head h1 {
-		flex: 1;
-		font-size: 1.25rem;
-		margin: 0;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.back {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.2rem;
-		padding: 0.4rem 0.75rem;
-		border: 1px solid var(--border);
-		background: var(--surface);
-		color: var(--text);
-		border-radius: 8px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		box-shadow: var(--shadow);
-		flex-shrink: 0;
-	}
-
-	.back:hover {
-		background: #f0f2f5;
-	}
-
-	.edit {
-		flex-shrink: 0;
-		padding: 0.4rem 0.75rem;
-		border: 1px solid var(--border);
-		background: var(--surface);
-		color: var(--text);
-		border-radius: 8px;
-		font-size: 0.9rem;
-		font-weight: 600;
-		box-shadow: var(--shadow);
-	}
-
-	.edit:hover {
-		background: #f0f2f5;
-	}
-
-	.group-edit {
-		margin: 0.75rem 0;
-		padding: 1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-	}
-
-	.edit-actions {
-		display: flex;
-		gap: 0.5rem;
-	}
-
-	.bulk {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.6rem 0.75rem;
-		margin-bottom: 1rem;
-		font-size: 0.85rem;
-	}
-
-	.bulk progress {
-		flex: 1;
-		min-width: 0;
-		accent-color: var(--primary);
-	}
-
-	.scrape-all {
-		margin-bottom: 1rem;
-	}
-
-	.groups {
-		list-style: none;
-		margin: 0 0 1rem;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.group-item {
-		width: 100%;
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.85rem 1rem;
-		text-align: left;
-		border-radius: var(--radius);
-	}
-
-	.g-title {
-		font-weight: 600;
-		flex: 1;
-	}
-
-	.g-unit {
-		font-size: 0.8rem;
-		color: var(--muted);
-	}
-
-	.chev {
-		color: var(--muted);
-		font-size: 1.2rem;
-	}
-
-	.form-card {
-		margin-top: 1.25rem;
-		padding: 1rem;
-	}
-
-	.form-card h2 {
-		font-size: 1rem;
-		margin-bottom: 0.75rem;
-	}
-
-	.group-form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-	}
-
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-</style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { untrack } from 'svelte';
 	import type { Item } from '#lib/types.js';
 	import type { ItemInput } from '#lib/repo/types.js';
@@ -72,22 +74,24 @@
 {#snippet calcPreview(raw: string, result: EvalResult)}
 	{#if isExpression(raw)}
 		{#if result.ok}
-			<span class="calc ok">= {result.value.toLocaleString('ja-JP', { maximumFractionDigits: 4 })}</span>
+			<span class="text-xs font-semibold text-foreground tabular-nums"
+				>= {result.value.toLocaleString('ja-JP', { maximumFractionDigits: 4 })}</span
+			>
 		{:else if result.reason === 'invalid'}
-			<span class="calc bad">式が正しくありません</span>
+			<span class="text-xs font-normal text-destructive">式が正しくありません</span>
 		{/if}
 	{/if}
 {/snippet}
 
-<form class="item-form" onsubmit={handleSubmit}>
-	<div class="grid">
-		<label class="field">
-			<span>名前 / ラベル(任意)</span>
-			<input type="text" bind:value={name} placeholder="詰替、本体 など" />
+<form class="flex flex-col gap-3" onsubmit={handleSubmit}>
+	<div class="grid grid-cols-2 gap-3">
+		<label class="grid content-start gap-1.5 text-sm font-medium">
+			名前 / ラベル(任意)
+			<Input type="text" bind:value={name} placeholder="詰替、本体 など" />
 		</label>
-		<label class="field">
-			<span>内容量{unitLabel.trim() ? `(${unitLabel.trim()})` : ''} *</span>
-			<input
+		<label class="grid content-start gap-1.5 text-sm font-medium">
+			内容量{unitLabel.trim() ? `(${unitLabel.trim()})` : ''} *
+			<Input
 				type="text"
 				inputmode="text"
 				bind:value={volume}
@@ -96,9 +100,9 @@
 			/>
 			{@render calcPreview(volume, volumeResult)}
 		</label>
-		<label class="field">
-			<span>価格(円)*</span>
-			<input
+		<label class="grid content-start gap-1.5 text-sm font-medium">
+			価格(円)*
+			<Input
 				type="text"
 				inputmode="text"
 				bind:value={price}
@@ -107,73 +111,22 @@
 			/>
 			{@render calcPreview(price, priceResult)}
 		</label>
-		<label class="field url">
-			<span>URL(任意)</span>
-			<input type="url" bind:value={url} placeholder="https://..." />
+		<label class="col-span-2 grid content-start gap-1.5 text-sm font-medium">
+			URL(任意)
+			<Input type="url" bind:value={url} placeholder="https://..." />
 		</label>
 	</div>
 
 	{#if localError}
-		<p class="err">{localError}</p>
+		<p class="text-sm text-destructive">{localError}</p>
 	{/if}
 
-	<div class="actions">
-		<button type="submit" class="primary" disabled={submitting}>
+	<div class="flex gap-2">
+		<Button type="submit" disabled={submitting}>
 			{isEdit ? '保存' : '追加'}
-		</button>
+		</Button>
 		{#if oncancel}
-			<button type="button" onclick={oncancel} disabled={submitting}>キャンセル</button>
+			<Button type="button" variant="outline" onclick={oncancel} disabled={submitting}>キャンセル</Button>
 		{/if}
 	</div>
 </form>
-
-<style>
-	.item-form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.6rem;
-	}
-
-	.grid {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 0.6rem;
-	}
-
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-
-	.field.url {
-		grid-column: 1 / -1;
-	}
-
-	.actions {
-		display: flex;
-		gap: 0.5rem;
-	}
-
-	.err {
-		margin: 0;
-		color: var(--danger);
-		font-size: 0.85rem;
-	}
-
-	.calc {
-		font-size: 0.8rem;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.calc.ok {
-		color: var(--text);
-		font-weight: 600;
-	}
-
-	.calc.bad {
-		color: var(--danger);
-	}
-</style>

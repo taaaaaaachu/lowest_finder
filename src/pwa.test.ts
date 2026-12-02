@@ -78,8 +78,15 @@ describe('Android WebAPK向けPWA', () => {
 	it('最終HTMLテンプレートにアプリ名とPWAメタデータを含める', () => {
 		expect(appTemplate).toContain('<title>Lowest Finder</title>');
 		expect(appTemplate).toContain('<link rel="manifest" href="/manifest.webmanifest" />');
-		expect(appTemplate).toContain('<meta name="theme-color" content="#2563eb" />');
 		expect(appTemplate).toContain('<link rel="icon"');
+	});
+
+	it('テーマカラーを neutral にし、manifest・HTML・オフライン画面でそろえる', () => {
+		expect(manifest.theme_color).toBe('#171717');
+		expect(manifest.background_color).toBe('#ffffff');
+		const meta = `<meta name="theme-color" content="${manifest.theme_color}" />`;
+		expect(appTemplate).toContain(meta);
+		expect(offlinePage).toContain(meta);
 	});
 
 	it('アプリ本体をプリキャッシュし、認証状態が変わるとページキャッシュを消す', () => {

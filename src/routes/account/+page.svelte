@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
 	import { refreshAll } from '$app/navigation';
 	import { formatDateTime } from '#lib/format.js';
 	import {
@@ -115,211 +118,132 @@
 
 <svelte:head><title>アカウント — Lowest Finder</title></svelte:head>
 
-<div class="account card">
-	<h1>アカウント</h1>
-	<p class="who">ユーザー名: <strong>{data.user.username}</strong></p>
+<h1 class="text-2xl font-semibold">アカウント</h1>
+<p class="mb-4 text-sm text-muted-foreground">
+	ユーザー名: <strong class="text-foreground">{data.user.username}</strong>
+</p>
 
-	{#if error}<p class="err">{error}</p>{/if}
-	{#if notice}<p class="notice">{notice}</p>{/if}
+{#if error}<p class="mb-4 text-sm text-destructive">{error}</p>{/if}
+{#if notice}<p class="mb-4 text-sm text-green-600">{notice}</p>{/if}
 
-	{#if pending}
-		<section class="reauth">
-			<h2>本人確認</h2>
-			<p class="hint">ログイン方法を変更するため、本人確認をしてください。</p>
+{#if pending}
+	<Card class="mb-4 border-amber-600/50">
+		<CardHeader>
+			<CardTitle>本人確認</CardTitle>
+			<CardDescription>ログイン方法を変更するため、本人確認をしてください。</CardDescription>
+		</CardHeader>
+		<CardContent class="flex flex-col gap-3">
 			{#if creds.passkeys.length > 0}
-				<button type="button" class="primary" disabled={busy} onclick={() => confirmIdentity()}>
-					パスキーで確認
-				</button>
+				<Button type="button" disabled={busy} onclick={() => confirmIdentity()}>パスキーで確認</Button>
 			{/if}
 			{#if creds.hasPassword}
-				<form class="form" onsubmit={(e) => (e.preventDefault(), confirmIdentity(reauthPassword))}>
-					<label class="field">
-						<span>現在のパスワード</span>
-						<input type="password" autocomplete="current-password" bind:value={reauthPassword} required />
+				<form class="flex flex-col gap-3" onsubmit={(e) => (e.preventDefault(), confirmIdentity(reauthPassword))}>
+					<label class="grid gap-1.5 text-sm font-medium">
+						現在のパスワード
+						<Input type="password" autocomplete="current-password" bind:value={reauthPassword} required />
 					</label>
-					<button type="submit" disabled={busy}>パスワードで確認</button>
+					<Button type="submit" variant="outline" disabled={busy}>パスワードで確認</Button>
 				</form>
 			{/if}
-			<button type="button" class="link" onclick={() => (pending = null)}>やめる</button>
-		</section>
-	{/if}
+			<Button type="button" variant="link" class="self-start px-0" onclick={() => (pending = null)}>やめる</Button>
+		</CardContent>
+	</Card>
+{/if}
 
-	<h2>パスキー</h2>
-	<p class="hint">指紋・顔認証などで、パスワードを入力せずにログインできます。</p>
-	{#if creds.passkeys.length > 0}
-		<ul class="passkeys">
-			{#each creds.passkeys as pk (pk.id)}
-				<li>
-					<div class="pk-info">
-						<strong>{pk.name}</strong>
-						<span class="meta">
-							登録 {formatDateTime(pk.createdAt)} ・ 最終使用 {pk.lastUsedAt ? formatDateTime(pk.lastUsedAt) : '未使用'}
-						</span>
-					</div>
-					<div class="pk-actions">
-						<button type="button" disabled={busy} onclick={() => onRename(pk.id, pk.name)}>名前変更</button>
-						<button
-							type="button"
-							class="danger"
-							disabled={busy || lastPasskeyLocked}
-							title={lastPasskeyLocked ? 'パスワードがないため、最後のパスキーは削除できません' : undefined}
-							onclick={() => onDeletePasskey(pk.id, pk.name)}
-						>
-							削除
-						</button>
-					</div>
-				</li>
-			{/each}
-		</ul>
-	{:else}
-		<p class="hint">まだ登録されていません。</p>
-	{/if}
-	<form class="form inline" onsubmit={onAddPasskey}>
-		<input type="text" placeholder="名前(例: iPhone)" maxlength="50" bind:value={newPasskeyName} />
-		<button type="submit" class="primary" disabled={busy}>パスキーを追加</button>
-	</form>
-
-	{#if creds.hasPassword}
-		<h2>パスワード変更</h2>
-		<p class="hint">変更すると、この端末以外のログインはすべてログアウトされます。</p>
-	{:else}
-		<h2>パスワード設定</h2>
-		<p class="hint">いまはパスキーでのみログインできます。パスワードを設定すると、パスワードでもログインできるようになります。</p>
-	{/if}
-
-	<form onsubmit={onSetPassword} class="form">
-		{#if creds.hasPassword}
-			<label class="field">
-				<span>現在のパスワード</span>
-				<input type="password" autocomplete="current-password" bind:value={currentPassword} required />
-			</label>
-		{/if}
-		<label class="field">
-			<span>新しいパスワード(8文字以上)</span>
-			<input type="password" autocomplete="new-password" bind:value={newPassword} required />
-		</label>
-		<label class="field">
-			<span>新しいパスワード(確認)</span>
-			<input type="password" autocomplete="new-password" bind:value={newPassword2} required />
-		</label>
-		<button type="submit" class="primary" disabled={busy}>
-			{creds.hasPassword ? 'パスワードを変更' : 'パスワードを設定'}
-		</button>
-	</form>
-
-	{#if creds.hasPassword}
-		<h2>パスワードの削除</h2>
+<Card class="mb-4">
+	<CardHeader>
+		<CardTitle>パスキー</CardTitle>
+		<CardDescription>指紋・顔認証などで、パスワードを入力せずにログインできます。</CardDescription>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
 		{#if creds.passkeys.length > 0}
-			<p class="hint">パスワードを削除すると、パスキーでしかログインできなくなります。</p>
-			<button type="button" class="danger" disabled={busy} onclick={onRemovePassword}>パスワードを削除</button>
+			<ul class="flex flex-col divide-y">
+				{#each creds.passkeys as pk (pk.id)}
+					<li class="flex flex-wrap items-center justify-between gap-2 py-2">
+						<div class="flex min-w-0 flex-col gap-0.5">
+							<strong>{pk.name}</strong>
+							<span class="text-xs text-muted-foreground">
+								登録 {formatDateTime(pk.createdAt)} ・ 最終使用 {pk.lastUsedAt ? formatDateTime(pk.lastUsedAt) : '未使用'}
+							</span>
+						</div>
+						<div class="flex gap-1.5">
+							<Button type="button" size="sm" variant="outline" disabled={busy} onclick={() => onRename(pk.id, pk.name)}
+								>名前変更</Button
+							>
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								class="text-destructive hover:text-destructive"
+								disabled={busy || lastPasskeyLocked}
+								title={lastPasskeyLocked ? 'パスワードがないため、最後のパスキーは削除できません' : undefined}
+								onclick={() => onDeletePasskey(pk.id, pk.name)}
+							>
+								削除
+							</Button>
+						</div>
+					</li>
+				{/each}
+			</ul>
 		{:else}
-			<p class="hint">パスワードを削除するには、先にパスキーを登録してください。</p>
+			<p class="text-sm text-muted-foreground">まだ登録されていません。</p>
 		{/if}
-	{/if}
-</div>
+		<form class="flex gap-2" onsubmit={onAddPasskey}>
+			<Input type="text" placeholder="名前(例: iPhone)" maxlength={50} bind:value={newPasskeyName} />
+			<Button type="submit" disabled={busy}>パスキーを追加</Button>
+		</form>
+	</CardContent>
+</Card>
 
-<style>
-	.account {
-		max-width: 480px;
-		margin: 1rem auto;
-		padding: 1.5rem;
-	}
-	h1 {
-		font-size: 1.3rem;
-	}
-	h2 {
-		font-size: 1rem;
-		margin-top: 1.5rem;
-	}
-	.who {
-		color: var(--muted);
-		font-size: 0.9rem;
-	}
-	.hint {
-		color: var(--muted);
-		font-size: 0.85rem;
-		margin: 0 0 1rem;
-	}
-	.form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.form.inline {
-		flex-direction: row;
-	}
-	.form.inline input {
-		flex: 1;
-		min-width: 0;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.passkeys {
-		list-style: none;
-		padding: 0;
-		margin: 0 0 0.75rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-	.passkeys li {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.5rem;
-		padding: 0.6rem 0.75rem;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-	}
-	.pk-info {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		min-width: 0;
-	}
-	.meta {
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-	.pk-actions {
-		display: flex;
-		gap: 0.4rem;
-	}
-	.reauth {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-		padding: 1rem;
-		margin: 1rem 0;
-		border: 1px solid var(--border);
-		border-radius: 8px;
-	}
-	.reauth h2,
-	.reauth .hint {
-		margin: 0;
-	}
-	.link {
-		background: none;
-		border: none;
-		color: var(--muted);
-		text-decoration: underline;
-		align-self: flex-start;
-		padding: 0;
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	.notice {
-		color: var(--best);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-</style>
+<Card class="mb-4">
+	<CardHeader>
+		{#if creds.hasPassword}
+			<CardTitle>パスワード変更</CardTitle>
+			<CardDescription>変更すると、この端末以外のログインはすべてログアウトされます。</CardDescription>
+		{:else}
+			<CardTitle>パスワード設定</CardTitle>
+			<CardDescription
+				>いまはパスキーでのみログインできます。パスワードを設定すると、パスワードでもログインできるようになります。</CardDescription
+			>
+		{/if}
+	</CardHeader>
+	<CardContent>
+		<form onsubmit={onSetPassword} class="flex flex-col gap-3">
+			{#if creds.hasPassword}
+				<label class="grid gap-1.5 text-sm font-medium">
+					現在のパスワード
+					<Input type="password" autocomplete="current-password" bind:value={currentPassword} required />
+				</label>
+			{/if}
+			<label class="grid gap-1.5 text-sm font-medium">
+				新しいパスワード(8文字以上)
+				<Input type="password" autocomplete="new-password" bind:value={newPassword} required />
+			</label>
+			<label class="grid gap-1.5 text-sm font-medium">
+				新しいパスワード(確認)
+				<Input type="password" autocomplete="new-password" bind:value={newPassword2} required />
+			</label>
+			<Button type="submit" class="self-start" disabled={busy}>
+				{creds.hasPassword ? 'パスワードを変更' : 'パスワードを設定'}
+			</Button>
+		</form>
+	</CardContent>
+</Card>
+
+{#if creds.hasPassword}
+	<Card class="mb-4">
+		<CardHeader>
+			<CardTitle>パスワードの削除</CardTitle>
+			<CardDescription>
+				{creds.passkeys.length > 0
+					? 'パスワードを削除すると、パスキーでしかログインできなくなります。'
+					: 'パスワードを削除するには、先にパスキーを登録してください。'}
+			</CardDescription>
+		</CardHeader>
+		{#if creds.passkeys.length > 0}
+			<CardContent>
+				<Button type="button" variant="destructive" disabled={busy} onclick={onRemovePassword}>パスワードを削除</Button>
+			</CardContent>
+		{/if}
+	</Card>
+{/if}
