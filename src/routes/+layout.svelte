@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
 	import '../app.css';
 	import { onMount } from 'svelte';
@@ -40,22 +42,29 @@
 	<title>Lowest Finder</title>
 </svelte:head>
 
-<div class="app">
-	<header class="topbar">
-		<div class="inner">
-			<a class="brand" href={resolve('/')}>
-				<span class="logo">¥</span>
-				<span class="name">Lowest Finder</span>
+<div class="min-h-dvh">
+	<header class="sticky top-0 z-10 border-b bg-background">
+		<div class="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-2">
+			<a class="flex items-center gap-2 font-bold" href={resolve('/')}>
+				<span
+					class="grid size-7 place-items-center rounded-lg bg-primary font-extrabold text-primary-foreground"
+					>¥</span
+				>
+				<span>Lowest Finder</span>
 			</a>
 			{#if data.user}
-				<div class="account">
+				<div class="flex flex-wrap items-center justify-end gap-2 text-sm">
 					{#if !data.user.passwordTemporary}
 						{#if canAccessAdmin(data.user.role)}
-							<a class="nav-link" href={resolve('admin/users')}>管理</a>
+							<a class="text-muted-foreground hover:text-foreground" href={resolve('admin/users')}
+								>管理</a
+							>
 						{/if}
-						<a class="nav-link" href={resolve('account')}>アカウント</a>
+						<a class="text-muted-foreground hover:text-foreground" href={resolve('account')}
+							>アカウント</a
+						>
 					{/if}
-					<span class="mode member">@{data.user.username}</span>
+					<Badge>@{data.user.username}</Badge>
 					<form
 						method="POST"
 						action="/logout"
@@ -64,108 +73,19 @@
 							if (app.pending > 0 && !confirm(`未送信の変更が${app.pending}件あります。ログアウトすると失われます。ログアウトしますか?`)) cancel();
 						}}
 					>
-						<button type="submit" class="logout">ログアウト</button>
+						<Button type="submit" size="sm" variant="outline">ログアウト</Button>
 					</form>
 				</div>
 			{:else}
-				<div class="account">
-					<span class="mode">ゲスト</span>
-					<a class="login-link" href={resolve('login')}>ログイン</a>
+				<div class="flex items-center gap-2 text-sm">
+					<Badge variant="outline">ゲスト</Badge>
+					<Button href={resolve('login')} size="sm" variant="outline">ログイン</Button>
 				</div>
 			{/if}
 		</div>
 	</header>
 
-	<main class="content">
+	<main class="mx-auto max-w-3xl p-4">
 		{@render children()}
 	</main>
 </div>
-
-<style>
-	.app {
-		min-height: 100dvh;
-	}
-
-	.topbar {
-		position: sticky;
-		top: 0;
-		z-index: 10;
-		background: var(--surface);
-		border-bottom: 1px solid var(--border);
-	}
-
-	.inner {
-		max-width: 760px;
-		margin: 0 auto;
-		padding: 0.6rem 1rem;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-	}
-
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		text-decoration: none;
-		color: var(--text);
-		font-weight: 700;
-	}
-
-	.logo {
-		display: grid;
-		place-items: center;
-		width: 28px;
-		height: 28px;
-		border-radius: 8px;
-		background: var(--primary);
-		color: #fff;
-		font-weight: 800;
-	}
-
-	.account {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-	}
-
-	.mode {
-		font-size: 0.8rem;
-		color: var(--muted);
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 0.15rem 0.6rem;
-	}
-
-	.mode.member {
-		color: var(--primary);
-		border-color: var(--primary);
-		font-weight: 600;
-	}
-
-	.login-link {
-		font-size: 0.85rem;
-		text-decoration: none;
-	}
-
-	.nav-link {
-		font-size: 0.85rem;
-		text-decoration: none;
-		color: var(--text);
-	}
-
-	.nav-link:hover {
-		color: var(--primary);
-	}
-
-	.logout {
-		font-size: 0.8rem;
-		padding: 0.25rem 0.6rem;
-	}
-
-	.content {
-		max-width: 760px;
-		margin: 0 auto;
-		padding: 1rem;
-	}
-</style>

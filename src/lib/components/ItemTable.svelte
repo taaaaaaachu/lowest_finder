@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type { Item } from '#lib/types.js';
 	import type { ItemInput } from '#lib/repo/types.js';
 	import { unitPrice } from '#lib/domain/unitPrice.js';
@@ -49,53 +51,71 @@
 </script>
 
 {#if items.length === 0}
-	<p class="empty">まだ商品がありません。下のフォームから追加してください。</p>
+	<p class="py-6 text-center text-muted-foreground">まだ商品がありません。下のフォームから追加してください。</p>
 {:else}
-	<ul class="rows">
+	<ul class="flex flex-col gap-2">
 		{#each items as item (item.id)}
 			{@const up = unitPrice(item)}
-			<li class="row" class:best={item.id === cheapestId}>
-				<div class="main">
-					<div class="top">
-						<span class="unit">{formatUnitPrice(up, unitLabel)}</span>
-						{#if item.id === cheapestId}<span class="badge">最安</span>{/if}
+			{@const best = item.id === cheapestId}
+			<li
+				class={[
+					'flex items-center justify-between gap-3 rounded-lg border px-3 py-2.5',
+					best ? 'border-green-600 bg-green-50 dark:bg-green-950/40' : 'bg-card'
+				]}
+			>
+				<div class="min-w-0">
+					<div class="flex items-baseline gap-2">
+						<span class="text-lg font-bold">{formatUnitPrice(up, unitLabel)}</span>
+						{#if best}<Badge class="bg-green-600 text-white">最安</Badge>{/if}
 					</div>
-					<div class="sub">
-						<span class="label">{item.name || '(名前なし)'}</span>
-						<span class="detail">
+					<div class="mt-0.5 flex flex-wrap gap-x-2.5 gap-y-1 text-sm">
+						<span class="font-semibold">{item.name || '(名前なし)'}</span>
+						<span class="text-muted-foreground">
 							{item.volume.toLocaleString('ja-JP')}{unitLabel.trim()} · {formatPrice(item.price)}
 						</span>
 					</div>
 					{#if item.url}
-						<div class="meta">
+						<div class="mt-1 flex flex-wrap gap-2.5 text-xs">
 							<!-- 外部の商品ページ(アプリ内のルートではない)なので resolve() は使えない。 -->
 							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-							<a href={item.url} target="_blank" rel="noopener noreferrer">商品ページ ↗</a>
+							<a class="underline underline-offset-4" href={item.url} target="_blank" rel="noopener noreferrer"
+								>商品ページ ↗</a
+							>
 							{#if item.lastFetchedAt}
-								<span class="fetched">取得: {formatDateTime(item.lastFetchedAt)}</span>
+								<span class="text-muted-foreground">取得: {formatDateTime(item.lastFetchedAt)}</span>
 							{/if}
 						</div>
 					{/if}
 				</div>
-				<div class="ops">
+				<div class="flex shrink-0 flex-col gap-1">
 					{#if onscrape && item.url}
-						<button
+						<Button
 							type="button"
-							class="scrape"
+							size="sm"
+							variant="outline"
 							onclick={() => onscrape(item)}
 							disabled={scrapingId === item.id}
 						>
 							{scrapingId === item.id ? '取得中…' : '価格取得'}
-						</button>
+						</Button>
 					{/if}
-					<button type="button" onclick={() => onedit(item)} aria-label="編集">編集</button>
-					<button type="button" class="danger" onclick={() => ondelete(item)} aria-label="削除">
+					<Button type="button" size="sm" variant="outline" onclick={() => onedit(item)} aria-label="編集"
+						>編集</Button
+					>
+					<Button
+						type="button"
+						size="sm"
+						variant="ghost"
+						class="text-destructive hover:text-destructive"
+						onclick={() => ondelete(item)}
+						aria-label="削除"
+					>
 						削除
-					</button>
+					</Button>
 				</div>
 			</li>
 			{#if editingItem?.id === item.id}
-				<li class="edit-row">
+				<li class="rounded-lg border bg-card p-3">
 					{#key editingItem.id}
 						<ItemForm
 							groupId={editingItem.groupId}
@@ -110,108 +130,3 @@
 		{/each}
 	</ul>
 {/if}
-
-<style>
-	.empty {
-		color: var(--muted);
-		text-align: center;
-		padding: 1.5rem 0;
-	}
-
-	.rows {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	.row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
-		padding: 0.7rem 0.85rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-	}
-
-	.row.best {
-		border-color: var(--best);
-		background: var(--best-bg);
-	}
-
-	.edit-row {
-		padding: 0.85rem;
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--surface);
-	}
-
-	.main {
-		min-width: 0;
-	}
-
-	.top {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-
-	.unit {
-		font-size: 1.1rem;
-		font-weight: 700;
-	}
-
-	.badge {
-		font-size: 0.7rem;
-		font-weight: 700;
-		color: #fff;
-		background: var(--best);
-		border-radius: 999px;
-		padding: 0.1rem 0.5rem;
-	}
-
-	.sub {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.25rem 0.6rem;
-		font-size: 0.9rem;
-		margin-top: 0.15rem;
-	}
-
-	.sub .label {
-		font-weight: 600;
-	}
-
-	.sub .detail {
-		color: var(--muted);
-	}
-
-	.meta {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6rem;
-		font-size: 0.8rem;
-		margin-top: 0.2rem;
-	}
-
-	.fetched {
-		color: var(--muted);
-	}
-
-	.ops {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		flex-shrink: 0;
-	}
-
-	.scrape {
-		color: var(--primary);
-		border-color: var(--primary);
-		font-size: 0.85rem;
-	}
-</style>
