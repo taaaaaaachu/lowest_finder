@@ -1,4 +1,9 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Card, CardContent, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '#lib/components/ui/table/index.js';
+	import { NativeSelect, NativeSelectOption } from '#lib/components/ui/native-select/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { onMount } from 'svelte';
 	import {
 		listInvites,
@@ -100,180 +105,100 @@
 
 <svelte:head><title>招待管理 — Lowest Finder</title></svelte:head>
 
-<div class="page">
-	<h1>招待管理</h1>
+<h1 class="mb-4 text-2xl font-semibold">招待管理</h1>
 
-	<section class="card issue-card">
-		<h2>招待コードを発行</h2>
-		<div class="issue">
-			<label class="field">
-				<span>有効期限</span>
-				<select bind:value={expiry}>
+<Card class="mb-4">
+	<CardHeader>
+		<CardTitle>招待コードを発行</CardTitle>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		<div class="flex flex-wrap items-end gap-2">
+			<label class="grid gap-1.5 text-sm font-medium">
+				有効期限
+				<NativeSelect bind:value={expiry}>
 					{#each EXPIRY_OPTIONS as opt (opt.value)}
-						<option value={opt.value}>{opt.label}</option>
+						<NativeSelectOption value={opt.value}>{opt.label}</NativeSelectOption>
 					{/each}
-				</select>
+				</NativeSelect>
 			</label>
-			<button type="button" class="primary" onclick={issue} disabled={creating}>
+			<Button type="button" onclick={issue} disabled={creating}>
 				{creating ? '発行中…' : '発行'}
-			</button>
+			</Button>
 		</div>
 		{#if lastCode}
-			<div class="new-code">
+			<div class="flex flex-wrap items-center gap-2 text-sm">
 				<span>発行しました:</span>
-				<code>{lastCode}</code>
-				<button type="button" onclick={() => copy(lastCode!)}>{copied ? 'コピー済' : 'コピー'}</button>
+				<code class="rounded bg-muted px-1.5 py-0.5 font-semibold">{lastCode}</code>
+				<Button type="button" size="sm" variant="outline" onclick={() => copy(lastCode!)}
+					>{copied ? 'コピー済' : 'コピー'}</Button
+				>
 			</div>
-			<div class="new-link"><InviteLinkShare code={lastCode} /></div>
+			<InviteLinkShare code={lastCode} />
 		{/if}
-	</section>
+	</CardContent>
+</Card>
 
-	{#if error}<p class="err">{error}</p>{/if}
+{#if error}<p class="mb-4 text-sm text-destructive">{error}</p>{/if}
 
-	<section class="card">
-		<h2>招待コード一覧</h2>
+<Card class="mb-4">
+	<CardHeader>
+		<CardTitle>招待コード一覧</CardTitle>
+	</CardHeader>
+	<CardContent>
 		{#if invites.length === 0}
-			<p class="empty">まだ招待コードはありません。</p>
+			<p class="py-6 text-center text-muted-foreground">まだ招待コードはありません。</p>
 		{:else}
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr><th>コード</th><th>状態</th><th>期限</th><th>発行者</th><th>使用者</th><th></th></tr>
-					</thead>
-					<tbody>
-						{#each invites as inv (inv.id)}
-							<tr class="state-{inv.state}">
-								<td><code>{inv.code}</code></td>
-								<td><span class="badge {inv.state}">{STATE_LABEL[inv.state]}</span></td>
-								<td>{expiryText(inv)}</td>
-								<td>{inv.issuer ?? '(削除済)'}</td>
-								<td>{inv.invitee ?? '—'}</td>
-								<td class="ops">
+			<Table>
+				<TableHeader>
+					<TableRow
+						><TableHead>コード</TableHead><TableHead>状態</TableHead><TableHead>期限</TableHead><TableHead
+							>発行者</TableHead
+						><TableHead>使用者</TableHead><TableHead></TableHead></TableRow
+					>
+				</TableHeader>
+				<TableBody>
+					{#each invites as inv (inv.id)}
+						<TableRow class={inv.state === 'active' ? undefined : 'text-muted-foreground'}>
+							<TableCell><code>{inv.code}</code></TableCell>
+							<TableCell>
+								<Badge
+									variant={inv.state === 'revoked' ? 'destructive' : inv.state === 'active' ? 'default' : 'secondary'}
+									class={inv.state === 'active' ? 'bg-green-600 text-white' : undefined}
+									>{STATE_LABEL[inv.state]}</Badge
+								>
+							</TableCell>
+							<TableCell>{expiryText(inv)}</TableCell>
+							<TableCell>{inv.issuer ?? '(削除済)'}</TableCell>
+							<TableCell>{inv.invitee ?? '—'}</TableCell>
+							<TableCell>
+								<div class="flex flex-wrap gap-1">
 									{#if inv.state === 'active'}
-										<button type="button" onclick={() => (linkOpenId = linkOpenId === inv.id ? null : inv.id)}>
+										<Button
+											type="button"
+											size="sm"
+											variant="outline"
+											onclick={() => (linkOpenId = linkOpenId === inv.id ? null : inv.id)}
+										>
 											リンク
-										</button>
-										<button type="button" onclick={() => revoke(inv)}>無効化</button>
+										</Button>
+										<Button type="button" size="sm" variant="outline" onclick={() => revoke(inv)}>無効化</Button>
 									{/if}
-									<button type="button" class="danger" onclick={() => remove(inv)}>削除</button>
-								</td>
-							</tr>
-							{#if linkOpenId === inv.id && inv.state === 'active'}
-								<tr><td colspan="6"><InviteLinkShare code={inv.code} /></td></tr>
-							{/if}
-						{/each}
-					</tbody>
-				</table>
-			</div>
+									<Button
+										type="button"
+										size="sm"
+										variant="ghost"
+										class="text-destructive hover:text-destructive"
+										onclick={() => remove(inv)}>削除</Button
+									>
+								</div>
+							</TableCell>
+						</TableRow>
+						{#if linkOpenId === inv.id && inv.state === 'active'}
+							<TableRow><TableCell colspan={6}><InviteLinkShare code={inv.code} /></TableCell></TableRow>
+						{/if}
+					{/each}
+				</TableBody>
+			</Table>
 		{/if}
-	</section>
-</div>
-
-<style>
-	.page {
-		display: flex;
-		flex-direction: column;
-		gap: 1.25rem;
-	}
-	h1 {
-		font-size: 1.3rem;
-	}
-	.card {
-		padding: 1rem;
-	}
-	.card h2 {
-		font-size: 1rem;
-		margin-bottom: 0.75rem;
-	}
-	.issue {
-		display: flex;
-		align-items: flex-end;
-		gap: 0.6rem;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-		flex: 1;
-	}
-	.new-code {
-		display: flex;
-		align-items: center;
-		gap: 0.5rem;
-		margin-top: 0.85rem;
-		padding: 0.6rem 0.75rem;
-		background: var(--best-bg);
-		border: 1px solid var(--best);
-		border-radius: 8px;
-		flex-wrap: wrap;
-	}
-	.new-link {
-		margin-top: 0.6rem;
-	}
-	code {
-		font-family: ui-monospace, monospace;
-		font-weight: 700;
-		background: #f0f2f5;
-		padding: 0.15rem 0.4rem;
-		border-radius: 6px;
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-	.empty {
-		color: var(--muted);
-		text-align: center;
-		padding: 1rem 0;
-	}
-	.table-wrap {
-		overflow-x: auto;
-	}
-	table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.85rem;
-	}
-	th,
-	td {
-		text-align: left;
-		padding: 0.5rem 0.6rem;
-		border-bottom: 1px solid var(--border);
-		white-space: nowrap;
-	}
-	th {
-		color: var(--muted);
-		font-weight: 600;
-	}
-	tr.state-used,
-	tr.state-expired,
-	tr.state-revoked {
-		color: var(--muted);
-	}
-	.badge {
-		font-size: 0.75rem;
-		font-weight: 700;
-		border-radius: 999px;
-		padding: 0.1rem 0.5rem;
-		background: #f0f2f5;
-	}
-	.badge.active {
-		background: var(--best-bg);
-		color: var(--best);
-	}
-	.badge.revoked {
-		background: #fef2f2;
-		color: var(--danger);
-	}
-	.ops {
-		display: flex;
-		gap: 0.35rem;
-	}
-	.ops button {
-		font-size: 0.78rem;
-		padding: 0.2rem 0.5rem;
-	}
-</style>
+	</CardContent>
+</Card>
