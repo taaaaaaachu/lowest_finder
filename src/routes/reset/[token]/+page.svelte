@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { resolve } from '$app/paths';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
@@ -31,81 +35,44 @@
 
 <svelte:head><title>ログイン方法の再設定 — Lowest Finder</title></svelte:head>
 
-<div class="card reset">
-	<h1>ログイン方法の再設定</h1>
+<Card class="mx-auto my-8 max-w-md">
+	<CardHeader>
+		<CardTitle><h1 class="text-xl font-semibold">ログイン方法の再設定</h1></CardTitle>
+		{#if data.username !== null}
+			<CardDescription>
+				<strong class="text-foreground">{data.username}</strong> の新しいパスワードを設定するか、パスキーを登録してください。
+				登録済みのパスキーはすべて削除され、ほかの端末のログインもすべてログアウトされます。
+			</CardDescription>
+		{/if}
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		{#if data.username === null}
+			<p class="text-sm text-destructive">
+				このリンクは使えません(期限切れ・使用済み・取り消し済み)。管理者に再発行を依頼してください。
+			</p>
+		{:else}
+			<h2 class="font-semibold">新しいパスワードを設定</h2>
+			<form method="POST" use:enhance class="flex flex-col gap-3">
+				{#if form?.error}<p class="text-sm text-destructive">{form.error}</p>{/if}
+				<input type="text" name="username" autocomplete="username" value={data.username} hidden readonly />
+				<label class="grid gap-1.5 text-sm font-medium">
+					新しいパスワード(8文字以上)
+					<Input name="password" type="password" autocomplete="new-password" required />
+				</label>
+				<label class="grid gap-1.5 text-sm font-medium">
+					新しいパスワード(確認)
+					<Input name="password2" type="password" autocomplete="new-password" required />
+				</label>
+				<Button type="submit">パスワードを設定してログイン</Button>
+			</form>
 
-	{#if data.username === null}
-		<p class="err">このリンクは使えません(期限切れ・使用済み・取り消し済み)。管理者に再発行を依頼してください。</p>
-	{:else}
-		<p class="hint">
-			<strong>{data.username}</strong> の新しいパスワードを設定するか、パスキーを登録してください。
-			登録済みのパスキーはすべて削除され、ほかの端末のログインもすべてログアウトされます。
-		</p>
-
-		<h2>新しいパスワードを設定</h2>
-		<form method="POST" use:enhance class="form">
-			{#if form?.error}<p class="err">{form.error}</p>{/if}
-			<input type="text" name="username" autocomplete="username" value={data.username} hidden readonly />
-			<label class="field">
-				<span>新しいパスワード(8文字以上)</span>
-				<input name="password" type="password" autocomplete="new-password" required />
-			</label>
-			<label class="field">
-				<span>新しいパスワード(確認)</span>
-				<input name="password2" type="password" autocomplete="new-password" required />
-			</label>
-			<button type="submit" class="primary">パスワードを設定してログイン</button>
-		</form>
-
-		<h2>またはパスキーを登録</h2>
-		{#if passkeyError}<p class="err">{passkeyError}</p>{/if}
-		<form class="form inline" onsubmit={onPasskey}>
-			<input type="text" placeholder="名前(例: iPhone)" maxlength="50" bind:value={passkeyName} />
-			<button type="submit" disabled={busy}>パスキーを登録</button>
-		</form>
-	{/if}
-</div>
-
-<style>
-	.reset {
-		max-width: 480px;
-		margin: 1rem auto;
-		padding: 1.5rem;
-	}
-	h1 {
-		font-size: 1.3rem;
-	}
-	h2 {
-		font-size: 1rem;
-		margin-top: 1.5rem;
-	}
-	.hint {
-		color: var(--muted);
-		font-size: 0.85rem;
-		margin: 0 0 1rem;
-	}
-	.form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.75rem;
-	}
-	.form.inline {
-		flex-direction: row;
-	}
-	.form.inline input {
-		flex: 1;
-		min-width: 0;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.err {
-		color: var(--danger);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-</style>
+			<Separator class="my-2" />
+			<h2 class="font-semibold">またはパスキーを登録</h2>
+			{#if passkeyError}<p class="text-sm text-destructive">{passkeyError}</p>{/if}
+			<form class="flex gap-2" onsubmit={onPasskey}>
+				<Input type="text" placeholder="名前(例: iPhone)" maxlength={50} bind:value={passkeyName} />
+				<Button type="submit" variant="outline" disabled={busy}>パスキーを登録</Button>
+			</form>
+		{/if}
+	</CardContent>
+</Card>

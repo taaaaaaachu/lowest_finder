@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Card, CardContent, CardHeader, CardTitle } from '#lib/components/ui/card/index.js';
+	import { Separator } from '#lib/components/ui/separator/index.js';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
@@ -37,82 +41,46 @@
 
 <svelte:head><title>ログイン — Lowest Finder</title></svelte:head>
 
-<div class="auth card">
-	<h1>ログイン</h1>
+<Card class="mx-auto mt-8 max-w-sm">
+	<CardHeader>
+		<CardTitle><h1 class="text-xl font-semibold">ログイン</h1></CardTitle>
+	</CardHeader>
+	<CardContent class="flex flex-col gap-3">
+		<Button type="button" class="w-full" onclick={onPasskeyButton} disabled={busy}
+			>{busy ? '確認中…' : 'パスキーでログイン'}</Button
+		>
 
-	<button
-		type="button"
-		class="primary passkey"
-		onclick={onPasskeyButton}
-		disabled={busy}
-	>{busy ? '確認中…' : 'パスキーでログイン'}</button>
+		{#if passkeyError}
+			<p class="text-sm text-destructive">{passkeyError}</p>
+		{/if}
 
-	{#if passkeyError}
-		<p class="err">{passkeyError}</p>
-	{/if}
+		<div class="flex items-center gap-2 text-xs text-muted-foreground">
+			<Separator class="flex-1" />または パスワードでログイン<Separator class="flex-1" />
+		</div>
 
-	<p class="or">または パスワードでログイン</p>
+		<form method="POST" use:enhance class="flex flex-col gap-3">
+			{#if form?.error}<p class="text-sm text-destructive">{form.error}</p>{/if}
+			<label class="grid gap-1.5 text-sm font-medium">
+				ユーザー名
+				<Input
+					name="username"
+					type="text"
+					autocomplete="username webauthn"
+					value={form?.username ?? ''}
+					required
+				/>
+			</label>
+			<label class="grid gap-1.5 text-sm font-medium">
+				パスワード
+				<Input name="password" type="password" autocomplete="current-password" required />
+			</label>
+			<Button type="submit" variant="outline">ログイン</Button>
+		</form>
 
-	<form method="POST" use:enhance class="auth-form">
-		{#if form?.error}<p class="err">{form.error}</p>{/if}
-		<label class="field">
-			<span>ユーザー名</span>
-			<input
-				name="username"
-				type="text"
-				autocomplete="username webauthn"
-				value={form?.username ?? ''}
-				required
-			/>
-		</label>
-		<label class="field">
-			<span>パスワード</span>
-			<input name="password" type="password" autocomplete="current-password" required />
-		</label>
-		<button type="submit">ログイン</button>
-	</form>
-
-	<p class="alt">アカウントがない場合は <a href={resolve('register')}>会員登録</a></p>
-</div>
-
-<style>
-	.auth {
-		max-width: 420px;
-		margin: 2rem auto;
-		padding: 1.5rem;
-	}
-	.passkey {
-		width: 100%;
-	}
-	.or {
-		margin: 1.25rem 0 0.75rem;
-		color: var(--muted);
-		font-size: 0.85rem;
-		text-align: center;
-	}
-	.auth-form {
-		display: flex;
-		flex-direction: column;
-		gap: 0.85rem;
-	}
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: 0.3rem;
-		font-size: 0.85rem;
-		color: var(--muted);
-	}
-	.err {
-		margin: 0.5rem 0 0;
-		color: var(--danger);
-		font-size: 0.9rem;
-	}
-	.auth-form .err {
-		margin: 0;
-	}
-	.alt {
-		margin-top: 1.25rem;
-		font-size: 0.9rem;
-		text-align: center;
-	}
-</style>
+		<p class="text-center text-sm text-muted-foreground">
+			アカウントがない場合は <a class="text-foreground underline underline-offset-4" href={resolve('register')}
+				>会員登録</a
+			>
+		</p>
+	</CardContent>
+</Card>
